@@ -1,9 +1,7 @@
-{# Public home page: extends base.html and fills its {% block body %}.
-  A visitor does not need an account to see this information. #}
+{# Public homepage #}
 {% extends 'base.html' %}
 {% block body %}
-  <!-- The hero is the first large section. Its two links go to Flask
-    /register and /login routes; the illustration is served from /static. -->
+  <!-- Homepage introduction -->
   <section class="hero home-hero">
     <div>
       <span class="eyebrow">✚ YOUR CARE, CONNECTED</span>
@@ -28,7 +26,7 @@
       </div>
     </div>
   </section>
-  <!-- Display the three fictional specialties and doctor illustrations. -->
+  <!-- Specialist directory -->
   <section class="home-specialties">
     <div class="sectionhead">
       <div>
@@ -38,9 +36,7 @@
       <a href="/login">Explore appointments →</a>
     </div>
     <div class="grid">
-      {# A Jinja for-loop repeats one HTML card for each demo specialist.
-        This avoids writing the same markup three times; url_for('static', ...)
-        constructs the correct URL for each SVG doctor illustration. #}
+      {# Doctor cards #}
       {% for name, specialty, icon in [('Sarah Haddad','Cardiology','heart'),('Adam Khoury','Ophthalmology','eye'),('Lina Saad','General Medicine','care')] %}
         <article class="home-doctor">
           <img src="{{url_for('static',filename='doctor-'+icon+'.svg')}}" alt="Illustrated profile of Dr. {{name}}">
@@ -53,8 +49,7 @@
       {% endfor %}
     </div>
   </section>
-  <!-- Another Jinja loop renders three 'how it works' cards.
-    The text is illustrative; booking happens on the authenticated dashboard. -->
+  <!-- Booking steps -->
   <section class="home-process">
     <small>HOW IT WORKS</small>
     <h2>From booking to better care.</h2>

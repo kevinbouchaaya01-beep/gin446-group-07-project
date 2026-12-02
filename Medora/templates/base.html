@@ -1,29 +1,24 @@
-{# base.html is the shared parent page. Other pages write {% extends 'base.html' %}
-  to reuse this header, sidebar, footer, CSS link and JS link. #}
+{# Shared layout #}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    {# Flask places a CSRF token in the session. This meta tag makes it available
-      to JavaScript POST requests, which send it back in the X-CSRF-Token header. #}
+    {# CSRF token for JavaScript #}
     <meta name="csrf" content="{{session.csrf}}">
     <title>Medora | Clinic</title>
     <link rel="icon" type="image/svg+xml" href="{{url_for('static',filename='favicon.svg')}}">
     <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
   </head>
   <body class="{{'workspace' if g.user else 'public-page'}}">
-    {# Jinja syntax: {{ value }} prints escaped data; {% if %} makes a decision;
-      {% for %} repeats HTML; {% block body %} is filled by the child page.
-      g.user is set by Flask. When it exists, we show the private workspace. #}
+    {# Logged-in user layout #}
     {% if g.user %}
       <aside class="sidebar">
         <a class="brand" href="/">✚ medora<span>.</span></a>
         <div class="sidebar-caption">
           WORKSPACE
         </div>
-        <!-- Different roles see different links here. This is only the interface:
-          Flask must still enforce the same permissions on every server route. -->
+        <!-- Navigation by role -->
         <nav class="side-nav" aria-label="Workspace">
           <a class="nav-home" href="/dashboard"><span>⌂</span> Overview</a>
           {% if g.user.role in ['patient','assistant','admin'] %}
@@ -38,7 +33,7 @@
             <a href="/dashboard#admin"><span>◎</span> Team management</a>
           {% endif %}
         </nav>
-        <!-- Display the current user's name and role. -->
+        <!-- User profile -->
         <div class="sidebar-bottom">
           <div class="profile">
             <div class="profile-icon">
@@ -49,7 +44,7 @@
               <small>{{g.user.role|title}}</small>
             </div>
           </div>
-          <!-- Logout submits a protected POST request to Flask. -->
+          <!-- Logout form -->
           <form method="post" action="/logout">
             <input type="hidden" name="csrf" value="{{session.csrf}}">
             <button class="signout">Sign out ↗</button>
@@ -72,9 +67,7 @@
           <span class="workspace-tag"><i></i> Clinic portal</span>
         </div>
       {% endif %}
-      {# get_flashed_messages() reads one-time notices set in Flask (for example,
-        success or validation errors). Each child template supplies its page inside
-        {% block body %}; this avoids copying the same layout into every file. #}
+      {# Messages and page content #}
       <main>
         {% for m in get_flashed_messages() %}
           <div class="notice" role="status">
@@ -88,8 +81,7 @@
         MEDORA · University demonstration · Fictional data only
       </footer>
     </div>
-    <!-- defer loads app.js without blocking page parsing. The file controls
-      dashboard refresh, doctor availability, smart booking and password visibility. -->
+    <!-- Connect JavaScript -->
     <script src="{{url_for('static',filename='app.js')}}" defer></script>
   </body>
 </html>

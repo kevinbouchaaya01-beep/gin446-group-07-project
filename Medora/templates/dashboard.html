@@ -1,10 +1,8 @@
-{# Dashboard extends base.html (shared sidebar/header/footer).
-  Flask supplies g.user, stats, doctors, patients and staff.
-  Jinja builds the HTML; JavaScript later refreshes appointment data. #}
+{# Shared dashboard #}
 {% extends 'base.html' %}
 {% block body %}
   {% set role=g.user.role %}
-  <!-- Welcome message for the current user. -->
+  <!-- Welcome message -->
   <section class="banner" id="overview">
     <div class="banner-label">
       {{role|upper}} WORKSPACE · MEDORA
@@ -12,8 +10,7 @@
     <h1>{{'Dr. ' if role=='doctor' else ''}}{{g.user.name}}, welcome back.</h1>
     <p>{{ {'patient':'Your next appointment is just a few clicks away.','doctor':'Your schedule, consultations and patient queue in one place.','assistant':'Coordinate visits and keep your clinic running smoothly.','admin':'A clearer view of your clinic and staff.'}[role] }}</p>
   </section>
-  <!-- Flask initially inserts three statistics into this loop.
-    data-stat marks the three numbers so updateStats() in app.js can replace them. -->
+  <!-- Appointment counters -->
   <div class="grid stats">
     {% for title, value in stats %}
       <article class="stat-card">
@@ -26,9 +23,7 @@
       </article>
     {% endfor %}
   </div>
-  {# Role-dependent interface: patients, assistants and admins can view booking.
-    A Jinja {% if %} prevents this HTML from being rendered for doctors.
-    Python separately decides who is actually allowed to use each route. #}
+  {# Booking access by role #}
   {% if role in ['patient','assistant','admin'] %}
     <section id="doctors">
       <div class="sectionhead">
@@ -39,9 +34,7 @@
         <span class="subtle">30-minute consultations</span>
       </div>
       <div class="grid doctors">
-        {# {% for d in doctors %} repeats the doctor card for each doctor record.
-          data-doctor stores the doctor ID and data-name stores the visible name.
-          JavaScript reads these data-* attributes when Explore availability is clicked. #}
+        {# Doctor cards #}
         {% for d in doctors %}
           <article class="doctor-card">
             <div class="doctor-top">
@@ -63,18 +56,16 @@
         {% endfor %}
       </div>
     </section>
-    <!-- Two booking methods: the left form submits a selected free slot to /book.
-      The right form sends plain-English text to the Flask /api/smart endpoint.
-      The JavaScript does not run Gemini; it only sends and shows results. -->
+    <!-- Booking tools -->
     <div class="two-col" id="booking-section">
       <article id="booking">
         <small>APPOINTMENT BOOKING</small>
         <h2>Choose a time</h2>
         <p id="selected-doctor">Select a doctor to see their availability.</p>
-        <!-- Send the selected slot and patient to Flask using POST. -->
+        <!-- Manual booking form -->
         <form action="/book" method="post" id="booking-form">
           <input type="hidden" name="csrf" value="{{session.csrf}}">
-          {# Staff choose a patient; patients book for their own account. #}
+          {# Staff select a patient #}
           {% if role!='patient' %}
             <label>
               Patient
@@ -94,7 +85,7 @@
           <button class="wide">Confirm appointment →</button>
         </form>
       </article>
-      <!-- Natural-language search: JavaScript sends the prompt to the Flask Gemini route. -->
+      <!-- Gemini search form -->
       <article class="smart-card">
         <small>✦ POWERED BY GEMINI</small>
         <h2>Smart booking assistant</h2>
@@ -111,9 +102,7 @@
       </article>
     </div>
   {% endif %}
-  <!-- The table body starts with 'Loading appointments'.
-    refresh() fetches /api/appointments and renderAppointments() replaces
-    that temporary row with live appointment records and status buttons. -->
+  <!-- Appointment table -->
   <section id="appointments-section">
     <div class="sectionhead">
       <div>
@@ -142,9 +131,7 @@
       </table>
     </article>
   </section>
-  {# {% if %} hides this section for patients.
-    Submitting the form sends a POST to /availability so Flask can save
-    a new 30-minute slot, after validating the submitted date and role. #}
+  {# Availability by role #}
   {% if role in ['doctor','assistant','admin'] %}
     <article id="availability">
       <div class="sectionhead">
@@ -153,7 +140,7 @@
           <h2>Add availability</h2>
         </div>
       </div>
-      <!-- Submit a date and time to create a 30-minute appointment slot. -->
+      <!-- Add time slot form -->
       <form class="inline-form" action="/availability" method="post">
         <input type="hidden" name="csrf" value="{{session.csrf}}">
         {% if role!='doctor' %}
@@ -174,14 +161,13 @@
       </form>
     </article>
   {% endif %}
-  {# Only the admin role can see staff management in the HTML.
-    The /staff route on the Python side is the actual permission check. #}
+  {# Admin only #}
   {% if role=='admin' %}
     <article id="admin">
       <small>CLINIC ADMINISTRATION</small>
       <h2>Manage your team</h2>
       <div class="two-col">
-        <!-- Admin form: create a doctor or assistant with account details. -->
+        <!-- Create staff account -->
         <div>
           <h3>Create staff account</h3>
           <form action="/staff" method="post">
@@ -212,7 +198,7 @@
             <button>Create account</button>
           </form>
         </div>
-        <!-- List accounts and their roles for administrators. -->
+        <!-- Team directory -->
         <div>
           <h3>Team directory</h3>
           {% for u in staff %}
@@ -235,9 +221,7 @@
       </div>
     </article>
   {% endif %}
-  <!-- app.js reads data-role from this hidden-in-plain-sight element to decide
-    which table action buttons and dashboard statistics to display.
-    This is NOT used to authorize actions: Flask checks permissions. -->
+  <!-- Role used by JavaScript -->
   <div id="role" data-role="{{role}}">
   </div>
 {% endblock %}
